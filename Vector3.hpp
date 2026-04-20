@@ -9,7 +9,7 @@ public:
     float x = 0.0f, y = 0.0f, z = 0.0f;
 
 private:
-    float _pad = 0.0f; // SIMD padding — keeps struct at 16 bytes (4 floats). Do not use directly.
+    float _pad = 0.0f; // SIMD padding - keeps struct at 16 bytes (4 floats). Do not use directly.
 
 public:
     static constexpr float EPSILON = 1e-6f;
@@ -28,14 +28,17 @@ public:
 
     // Creates a new normalized Vector3
     [[nodiscard]] Vector3 normalized() const noexcept {
-        float lenSq = lengthSquared();
-        return (lenSq < EPSILON) ? Vector3{0,0,0} : *this * (1.0f / std::sqrt(lenSq));
+        Vector3 v = *this;
+        v.normalize();
+        return v;
     }
 
     // Normalizes the original vector in-place
     void normalize() noexcept {
         float lenSq = lengthSquared();
-        if (lenSq > EPSILON) {
+        if (lenSq < EPSILON) {
+            x = y = z = 0.0f; // Reset to zero if too small
+        } else {
             float invLen = 1.0f / std::sqrt(lenSq);
             x *= invLen; y *= invLen; z *= invLen;
         }
